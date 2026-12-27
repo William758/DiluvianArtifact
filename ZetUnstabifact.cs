@@ -301,18 +301,19 @@ namespace TPDespair.DiluvianArtifact
 			{
 				ILCursor c = new ILCursor(il);
 
+				int damageIndex = -1;
+
 				// find : store damageinfo.damage into variable
 				bool found = c.TryGotoNext(
-					x => x.MatchLdarg(1),
 					x => x.MatchLdfld<DamageInfo>("damage"),
-					x => x.MatchStloc(7)
+					x => x.MatchStloc(out damageIndex)
 				);
 
 				if (found)
 				{
-					c.Index += 3;
+					c.Index += 2;
 
-					c.Emit(OpCodes.Ldloc, 7);
+					c.Emit(OpCodes.Ldloc, damageIndex);
 					c.Emit(OpCodes.Ldloc, 2);
 					c.Emit(OpCodes.Ldarg, 0);
 					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, float>>((damage, atkTeam, healthComponent) =>
@@ -333,7 +334,7 @@ namespace TPDespair.DiluvianArtifact
 
 						return damage;
 					});
-					c.Emit(OpCodes.Stloc, 7);
+					c.Emit(OpCodes.Stloc, damageIndex);
 				}
 				else
 				{
