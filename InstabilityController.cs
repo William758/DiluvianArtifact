@@ -903,6 +903,10 @@ namespace TPDespair.DiluvianArtifact
 
 			private static void FireFissure(Vector3 position)
 			{
+				// loaded on demand, null while a scene is loading
+				GameObject fissurePrefab = EntityStates.BrotherHaunt.FireRandomProjectiles.projectilePrefab;
+				if (!fissurePrefab) return;
+
 				ProjectileManager.instance.FireProjectile(new FireProjectileInfo
 				{
 					projectilePrefab = fissurePrefab,
@@ -1335,7 +1339,6 @@ namespace TPDespair.DiluvianArtifact
 
 
 		public static bool cachedEffectData = false;
-		public static GameObject fissurePrefab;
 		public static GameObject scorchPrefab;
 		public static GameObject deathExplosionEffect;
 		public static GameObject chargingEffectPrefab;
@@ -1348,8 +1351,6 @@ namespace TPDespair.DiluvianArtifact
 			if (!cachedEffectData)
 			{
 				cachedEffectData = true;
-
-				fissurePrefab = EntityStates.BrotherHaunt.FireRandomProjectiles.projectilePrefab;
 
 				scorchPrefab = EntityStates.LunarExploderMonster.DeathState.projectilePrefab;
 				deathExplosionEffect = EntityStates.LunarExploderMonster.DeathState.deathExplosionEffect;
