@@ -286,12 +286,12 @@ namespace TPDespair.DiluvianArtifact
 				{
 					InstabilityController.LunarState.DelayUpdate();
 					body.teamComponent.teamIndex = TeamIndex.Player;
-					orig(self, collider);
+					bool result = orig(self, collider);
 					body.teamComponent.teamIndex = TeamIndex.Monster;
-					return;
+					return result;
 				}
 
-				orig(self, collider);
+				return orig(self, collider);
 			};
 		}
 
