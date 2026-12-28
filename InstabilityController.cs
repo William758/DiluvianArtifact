@@ -131,7 +131,7 @@ namespace TPDespair.DiluvianArtifact
 
 			if (controlledPlayers.Count > 0)
 			{
-				int index = UnityEngine.Random.Range(0, controlledPlayers.Count - 1);
+				int index = UnityEngine.Random.Range(0, controlledPlayers.Count);
 
 				return controlledPlayers[index];
 			}
@@ -147,7 +147,7 @@ namespace TPDespair.DiluvianArtifact
 				List<NodeGraph.NodeIndex> nodes = groundNodes.FindNodesInRangeWithFlagConditions(origin, 10f, 45f, HullMask.Golem, NodeFlags.None, NodeFlags.None, false);
 				if (nodes.Count > 0)
 				{
-					NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count - 1)];
+					NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count)];
 					groundNodes.GetNodePosition(nodeIndex, out Vector3 position);
 
 					return position;
@@ -891,7 +891,7 @@ namespace TPDespair.DiluvianArtifact
 					List<NodeGraph.NodeIndex> nodes = groundNodes.GetActiveNodesForHullMaskWithFlagConditions(HullMask.Golem, NodeFlags.None, NodeFlags.NoCharacterSpawn);
 					if (nodes.Count > 0)
 					{
-						NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count - 1)];
+						NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count)];
 						groundNodes.GetNodePosition(nodeIndex, out Vector3 position);
 
 						return position;
