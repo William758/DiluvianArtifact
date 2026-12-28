@@ -4,6 +4,7 @@ using RoR2.ContentManagement;
 using System;
 using UnityEngine;
 using RoR2;
+using RoR2.UI;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -55,6 +56,8 @@ namespace TPDespair.DiluvianArtifact
 			ContentManager.collectContentPackProviders += ContentManager_collectContentPackProviders;
 
 			LanguageOverride();
+			PopoutDescriptionHook();
+			PopoutTooltipHook();
 
 			Diluvifact.Init();
 			ZetUnstabifact.Init();
@@ -215,6 +218,54 @@ namespace TPDespair.DiluvianArtifact
 
 				return orig(token);
 			};
+		}
+
+		private static void PopoutDescriptionHook()
+		{
+			On.RoR2.UI.RuleChoiceController.UpdateChoiceDisplay += (orig, self, choiceDef) =>
+			{
+				orig(self, choiceDef);
+
+				string token = GetShortDescriptionToken(choiceDef);
+				if (token == null) return;
+
+				HGButton button = self.hgButton;
+				if (button && button.updateTextOnHover && button.hoverLanguageTextMeshController)
+				{
+					Color color = choiceDef.tooltipNameColor;
+					color.a = 0.2f;
+
+					button.hoverToken = Language.GetStringFormatted("RULE_DESCRIPTION_FORMAT", Language.GetString(choiceDef.tooltipNameToken), Language.GetString(token), ColorUtility.ToHtmlStringRGBA(color));
+					if (self.builtAtLeastOnce) button.hoverLanguageTextMeshController.token = button.hoverToken;
+				}
+			};
+		}
+
+		private static void PopoutTooltipHook()
+		{
+			On.RoR2.UI.RuleCategoryController.SetupGridVoteDisplayPopout += (orig, self, categoryDef, availability, ruleBook) =>
+			{
+				orig(self, categoryDef, availability, ruleBook);
+
+				// popout disables tooltips, full description is still needed for shortened artifacts
+				foreach (RuleChoiceController choiceController in self.popoutButtonIconAllocator.elements)
+				{
+					if (GetShortDescriptionToken(choiceController.choiceDef) != null) choiceController.tooltipProvider.enabled = true;
+				}
+			};
+		}
+
+		private static string GetShortDescriptionToken(RuleChoiceDef choiceDef)
+		{
+			if (choiceDef == null) return null;
+
+			ArtifactDef artifactDef = choiceDef.extraData as ArtifactDef;
+			if (!artifactDef) return null;
+
+			string token = artifactDef.cachedName + "_SHORT";
+			if (LangTokens.ContainsKey(token)) return token;
+
+			return null;
 		}
 
 		private static bool TriggerSyzygyText()
