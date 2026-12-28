@@ -316,9 +316,11 @@ namespace TPDespair.DiluvianArtifact
 					c.Emit(OpCodes.Ldloc, damageIndex);
 					c.Emit(OpCodes.Ldloc, 2);
 					c.Emit(OpCodes.Ldarg, 0);
-					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, float>>((damage, atkTeam, healthComponent) =>
+					c.Emit(OpCodes.Ldarg, 1);
+					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, DamageInfo, float>>((damage, atkTeam, healthComponent, damageInfo) =>
 					{
-						if (Enabled && atkTeam != TeamIndex.Player)
+						// delayed damage was already reduced by the first hit
+						if (Enabled && atkTeam != TeamIndex.Player && !damageInfo.delayedDamageSecondHalf)
 						{
 							CharacterBody self = healthComponent.body;
 
