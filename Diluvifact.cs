@@ -291,7 +291,7 @@ namespace TPDespair.DiluvianArtifact
 		{
 			orig(self);
 
-			self.canBeHitStunned = false;
+			if (TeamComponent.GetObjectTeam(self.gameObject) != TeamIndex.Player) self.canBeHitStunned = false;
 		}
 
 		private static void MonsterRegenHook(On.RoR2.CharacterBody.orig_RecalculateStats orig, CharacterBody self)
