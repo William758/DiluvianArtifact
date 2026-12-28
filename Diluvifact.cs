@@ -258,20 +258,20 @@ namespace TPDespair.DiluvianArtifact
 		{
 			ILCursor c = new ILCursor(il);
 
+			// first call is the cost, later calls are for rewards
 			bool found = c.TryGotoNext(
 				x => x.MatchConvR4(),
 				x => x.MatchLdarg(0),
-				x => x.MatchLdfld<CombatDirector>("currentActiveEliteTier"),
-				x => x.MatchLdfld(typeof(CombatDirector.EliteTierDef).GetField("costMultiplier"))
+				x => x.MatchCallOrCallvirt<CombatDirector>("GetNextActiveEliteMultiplier")
 			);
 
 			if (found)
 			{
-				c.Index += 4;
+				c.Index += 3;
 
 				c.EmitDelegate<Func<float, float>>((mult) =>
 				{
-					if (Run.instance)
+					if (Run.instance && mult > 1f)
 					{
 						float extraCost = mult - 1f;
 						mult -= extraCost * 0.2f;
