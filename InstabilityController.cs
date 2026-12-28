@@ -1348,7 +1348,8 @@ namespace TPDespair.DiluvianArtifact
 
 		private static void CacheEffectData()
 		{
-			if (!cachedEffectData)
+			// loading assets while a scene is loading returns null
+			if (!cachedEffectData && !NetworkManager.IsSceneLoadingAsynchronously)
 			{
 				cachedEffectData = true;
 
