@@ -1214,7 +1214,7 @@ namespace TPDespair.DiluvianArtifact
 				if (inventory)
 				{
 					if (inventory.currentEquipmentIndex != RoR2Content.Equipment.AffixLunar.equipmentIndex) return false;
-					if (inventory.GetItemCount(RoR2Content.Items.ShieldOnly) > 0 && inventory.GetItemCount(RoR2Content.Items.Knurl) > 0) return true;
+					if (inventory.GetItemCountEffective(RoR2Content.Items.ShieldOnly) > 0 && inventory.GetItemCountEffective(RoR2Content.Items.Knurl) > 0) return true;
 				}
 
 				return false;
@@ -1269,13 +1269,13 @@ namespace TPDespair.DiluvianArtifact
 				float factor = damageFactor / 2f;
 
 				inventory.SetEquipmentIndex(RoR2Content.Equipment.AffixLunar.equipmentIndex);
-				inventory.GiveItem(RoR2Content.Items.ShieldOnly, 1);
-				inventory.GiveItem(RoR2Content.Items.Knurl, 1);
+				inventory.GiveItemPermanent(RoR2Content.Items.ShieldOnly, 1);
+				inventory.GiveItemPermanent(RoR2Content.Items.Knurl, 1);
 
-				inventory.GiveItem(RoR2Content.Items.LunarBadLuck, 1);
-				inventory.GiveItem(RoR2Content.Items.BoostAttackSpeed, Mathf.RoundToInt(factor));
-				inventory.GiveItem(RoR2Content.Items.BoostDamage, Mathf.RoundToInt(3f * factor));
-				inventory.GiveItem(RoR2Content.Items.BoostHp, Mathf.RoundToInt(5f * factor));
+				inventory.GiveItemPermanent(RoR2Content.Items.LunarBadLuck, 1);
+				inventory.GiveItemPermanent(RoR2Content.Items.BoostAttackSpeed, Mathf.RoundToInt(factor));
+				inventory.GiveItemPermanent(RoR2Content.Items.BoostDamage, Mathf.RoundToInt(3f * factor));
+				inventory.GiveItemPermanent(RoR2Content.Items.BoostHp, Mathf.RoundToInt(5f * factor));
 			}
 
 			private static void LeashUberChimera()

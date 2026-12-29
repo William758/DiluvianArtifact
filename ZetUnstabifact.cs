@@ -300,7 +300,6 @@ namespace TPDespair.DiluvianArtifact
 			IL.RoR2.HealthComponent.TakeDamageProcess += (il) =>
 			{
 				ILCursor c = new ILCursor(il);
-
 				int damageIndex = -1;
 
 				// find : store damageinfo.damage into variable
@@ -319,7 +318,6 @@ namespace TPDespair.DiluvianArtifact
 					c.Emit(OpCodes.Ldarg, 1);
 					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, DamageInfo, float>>((damage, atkTeam, healthComponent, damageInfo) =>
 					{
-						// delayed damage was already reduced by the first hit
 						if (Enabled && atkTeam != TeamIndex.Player && !damageInfo.delayedDamageSecondHalf)
 						{
 							CharacterBody self = healthComponent.body;

@@ -14,6 +14,8 @@ Artifact of Instability - Spending too long in a stage causes a lunar storm.
 
 Harb for making [DiluvianDifficulty](https://thunderstore.io/package/Harb/DiluvianDifficulty/) and allowing me to make his mod into an artifact.
 
+HyperCrusher for bug fixes.
+
 ## Installation:
 
 Requires Bepinex and HookGenPatcher.
@@ -21,6 +23,8 @@ Requires Bepinex and HookGenPatcher.
 Use r2modman or place inside of Risk of Rain 2/Bepinex/Plugins/
 
 ## Changelog:
+
+v1.3.0 - Updated for Hallowed Concepts.
 
 v1.2.0 - Updated for SotS.
 
