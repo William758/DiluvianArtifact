@@ -286,12 +286,12 @@ namespace TPDespair.DiluvianArtifact
 				{
 					InstabilityController.LunarState.DelayUpdate();
 					body.teamComponent.teamIndex = TeamIndex.Player;
-					orig(self, collider);
+					bool result = orig(self, collider);
 					body.teamComponent.teamIndex = TeamIndex.Monster;
-					return;
+					return result;
 				}
 
-				orig(self, collider);
+				return orig(self, collider);
 			};
 		}
 
@@ -301,23 +301,26 @@ namespace TPDespair.DiluvianArtifact
 			{
 				ILCursor c = new ILCursor(il);
 
+				int damageIndex = -1;
+
 				// find : store damageinfo.damage into variable
 				bool found = c.TryGotoNext(
-					x => x.MatchLdarg(1),
 					x => x.MatchLdfld<DamageInfo>("damage"),
-					x => x.MatchStloc(7)
+					x => x.MatchStloc(out damageIndex)
 				);
 
 				if (found)
 				{
-					c.Index += 3;
+					c.Index += 2;
 
-					c.Emit(OpCodes.Ldloc, 7);
+					c.Emit(OpCodes.Ldloc, damageIndex);
 					c.Emit(OpCodes.Ldloc, 2);
 					c.Emit(OpCodes.Ldarg, 0);
-					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, float>>((damage, atkTeam, healthComponent) =>
+					c.Emit(OpCodes.Ldarg, 1);
+					c.EmitDelegate<Func<float, TeamIndex, HealthComponent, DamageInfo, float>>((damage, atkTeam, healthComponent, damageInfo) =>
 					{
-						if (Enabled && atkTeam != TeamIndex.Player)
+						// delayed damage was already reduced by the first hit
+						if (Enabled && atkTeam != TeamIndex.Player && !damageInfo.delayedDamageSecondHalf)
 						{
 							CharacterBody self = healthComponent.body;
 
@@ -333,7 +336,7 @@ namespace TPDespair.DiluvianArtifact
 
 						return damage;
 					});
-					c.Emit(OpCodes.Stloc, 7);
+					c.Emit(OpCodes.Stloc, damageIndex);
 				}
 				else
 				{

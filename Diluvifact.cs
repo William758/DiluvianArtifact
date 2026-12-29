@@ -83,6 +83,7 @@ namespace TPDespair.DiluvianArtifact
 			if (state < 1) return;
 
 			DiluvianArtifactPlugin.RegisterLanguageToken("ARTIFACT_DILUVIFACT_NAME", "Artifact of Diluvian");
+			DiluvianArtifactPlugin.RegisterLanguageToken("ARTIFACT_DILUVIFACT_SHORT", "Enables all Diluvian modifiers.");
 			DiluvianArtifactPlugin.RegisterLanguageToken("ARTIFACT_DILUVIFACT_DESC", "Enables all Diluvian modifiers.\n" + GetDifficultyMultText() + "\n<style=cStack>>Ally Healing: <style=cDeath>-20%</style>\n>Ally Block Chance: <style=cDeath>Halved</style>\n>Oneshot Protection: <style=cDeath>Disabled</style>\n>Elite Cost: <style=cDeath>-20%</style>\n>Enemies <style=cDeath>cannot be stunned</style> from damage taken.\n>Enemies <style=cDeath>regenerate 2% HP/s</style> outside of combat." + GetBloodShrineText() + "</style>");
 
 			SetupSyzygyTokens();
@@ -258,20 +259,20 @@ namespace TPDespair.DiluvianArtifact
 		{
 			ILCursor c = new ILCursor(il);
 
+			// first call is the cost, later calls are for rewards
 			bool found = c.TryGotoNext(
 				x => x.MatchConvR4(),
 				x => x.MatchLdarg(0),
-				x => x.MatchLdfld<CombatDirector>("currentActiveEliteTier"),
-				x => x.MatchLdfld(typeof(CombatDirector.EliteTierDef).GetField("costMultiplier"))
+				x => x.MatchCallOrCallvirt<CombatDirector>("GetNextActiveEliteMultiplier")
 			);
 
 			if (found)
 			{
-				c.Index += 4;
+				c.Index += 3;
 
 				c.EmitDelegate<Func<float, float>>((mult) =>
 				{
-					if (Run.instance)
+					if (Run.instance && mult > 1f)
 					{
 						float extraCost = mult - 1f;
 						mult -= extraCost * 0.2f;
@@ -290,7 +291,7 @@ namespace TPDespair.DiluvianArtifact
 		{
 			orig(self);
 
-			self.canBeHitStunned = false;
+			if (TeamComponent.GetObjectTeam(self.gameObject) != TeamIndex.Player) self.canBeHitStunned = false;
 		}
 
 		private static void MonsterRegenHook(On.RoR2.CharacterBody.orig_RecalculateStats orig, CharacterBody self)

@@ -131,7 +131,7 @@ namespace TPDespair.DiluvianArtifact
 
 			if (controlledPlayers.Count > 0)
 			{
-				int index = UnityEngine.Random.Range(0, controlledPlayers.Count - 1);
+				int index = UnityEngine.Random.Range(0, controlledPlayers.Count);
 
 				return controlledPlayers[index];
 			}
@@ -147,7 +147,7 @@ namespace TPDespair.DiluvianArtifact
 				List<NodeGraph.NodeIndex> nodes = groundNodes.FindNodesInRangeWithFlagConditions(origin, 10f, 45f, HullMask.Golem, NodeFlags.None, NodeFlags.None, false);
 				if (nodes.Count > 0)
 				{
-					NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count - 1)];
+					NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count)];
 					groundNodes.GetNodePosition(nodeIndex, out Vector3 position);
 
 					return position;
@@ -891,7 +891,7 @@ namespace TPDespair.DiluvianArtifact
 					List<NodeGraph.NodeIndex> nodes = groundNodes.GetActiveNodesForHullMaskWithFlagConditions(HullMask.Golem, NodeFlags.None, NodeFlags.NoCharacterSpawn);
 					if (nodes.Count > 0)
 					{
-						NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count - 1)];
+						NodeGraph.NodeIndex nodeIndex = nodes[UnityEngine.Random.Range(0, nodes.Count)];
 						groundNodes.GetNodePosition(nodeIndex, out Vector3 position);
 
 						return position;
@@ -903,6 +903,10 @@ namespace TPDespair.DiluvianArtifact
 
 			private static void FireFissure(Vector3 position)
 			{
+				// loaded on demand, null while a scene is loading
+				GameObject fissurePrefab = EntityStates.BrotherHaunt.FireRandomProjectiles.projectilePrefab;
+				if (!fissurePrefab) return;
+
 				ProjectileManager.instance.FireProjectile(new FireProjectileInfo
 				{
 					projectilePrefab = fissurePrefab,
@@ -1335,7 +1339,6 @@ namespace TPDespair.DiluvianArtifact
 
 
 		public static bool cachedEffectData = false;
-		public static GameObject fissurePrefab;
 		public static GameObject scorchPrefab;
 		public static GameObject deathExplosionEffect;
 		public static GameObject chargingEffectPrefab;
@@ -1345,11 +1348,10 @@ namespace TPDespair.DiluvianArtifact
 
 		private static void CacheEffectData()
 		{
-			if (!cachedEffectData)
+			// loading assets while a scene is loading returns null
+			if (!cachedEffectData && !NetworkManager.IsSceneLoadingAsynchronously)
 			{
 				cachedEffectData = true;
-
-				fissurePrefab = EntityStates.BrotherHaunt.FireRandomProjectiles.projectilePrefab;
 
 				scorchPrefab = EntityStates.LunarExploderMonster.DeathState.projectilePrefab;
 				deathExplosionEffect = EntityStates.LunarExploderMonster.DeathState.deathExplosionEffect;
